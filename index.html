@@ -1,362 +1,1401 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LOST CITIES - 자동 점수 계산기</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-            background-color: #0c0a09;
-            color: #d7d3cb;
-        }
-        .font-cinzel {
-            font-family: 'Cinzel', serif;
-        }
-        .dungeon-card {
-            background: linear-gradient(145deg, #181514, #0f0d0c);
-            border: 1px solid #292321;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.05);
-        }
-        .dungeon-input {
-            background-color: #080706;
-            border: 1px solid #2c2522;
-            color: #e7e5e4;
-        }
-        .dungeon-input:focus {
-            border-color: #d97706;
-            box-shadow: 0 0 10px rgba(217, 119, 6, 0.2);
-            outline: none;
-        }
-        .dungeon-btn {
-            background-color: #171514;
-            border: 1px solid #2e2825;
-            color: #78716c;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        /* 클릭 시 네온 글로우 불빛 효과 */
-        .dungeon-btn.active {
-            background: linear-gradient(135deg, #d97706, #b45309) !important;
-            border-color: #fbbf24 !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 15px rgba(251, 191, 36, 0.8), 0 0 5px rgba(245, 158, 11, 0.9), inset 0 0 8px rgba(255, 255, 255, 0.6) !important;
-            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.8);
-            transform: scale(1.04);
-        }
-        .mystic-bg {
-            background-image: radial-gradient(circle at 50% 0%, #291b11 0%, #0c0a09 70%);
-        }
-    </style>
-</head>
-<body class="mystic-bg min-h-screen pb-20">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LOST CITIES 로스트 시티 점수 계산기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* 기본 폰트 및 사막 유적지 모험 테마 스타일 */
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #13110e;
+      color: #f5efe6;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-    <header class="border-b border-stone-800/80 bg-stone-950/80 sticky top-0 z-50 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <span class="text-3xl">🕯️</span>
-                <div>
-                    <h1 class="text-2xl font-black font-cinzel tracking-wider text-amber-500 drop-shadow-md">LOST CITIES</h1>
-                    <p class="text-xs text-stone-400 font-medium">제작자: 천상민</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-2 bg-stone-900/90 p-1.5 rounded-xl border border-stone-800">
-                <span class="text-xs font-bold text-stone-400 px-2 font-cinzel">ROUND</span>
-                <div id="round-tabs" class="flex gap-1">
-                    <button onclick="switchRound(1)" class="round-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all bg-amber-600 text-white shadow-lg shadow-amber-900/40" data-round="1">1R</button>
-                    <button onclick="switchRound(2)" class="round-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all text-stone-400 hover:text-stone-200" data-round="2">2R</button>
-                    <button onclick="switchRound(3)" class="round-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all text-stone-400 hover:text-stone-200" data-round="3">3R</button>
-                </div>
-            </div>
+    .font-title {
+      font-family: 'Cinzel', 'Noto Sans KR', serif;
+    }
+
+    /* 업로드된 이미지의 사암 & 고대 유적지 그라데이션 배경 */
+    .desert-bg {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(45, 130, 183, 0.25) 0%, rgba(19, 17, 14, 0) 55%),
+        radial-gradient(circle at 80% 100%, rgba(217, 155, 67, 0.14) 0%, rgba(19, 17, 14, 0) 50%),
+        linear-gradient(180deg, #161b22 0%, #171410 45%, #120f0c 100%);
+    }
+
+    /* 금빛 로고 텍스트 효과 */
+    .gold-logo-text {
+      background: linear-gradient(180deg, #fff3b0 0%, #f5b841 48%, #c97a16 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+    }
+
+    /* 사암 테두리 카드 스타일 */
+    .stone-card {
+      background: rgba(29, 25, 20, 0.92);
+      border: 1px solid rgba(212, 163, 89, 0.24);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 숫자 버튼 및 투자 버튼 터치 피드백 */
+    .marker-btn {
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .marker-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #171410;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4a3d2c;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="desert-bg min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- ==================== 1. 첫 화면 (탐험 설정 화면) ==================== -->
+  <div id="setup-screen" class="flex-1 flex flex-col justify-center items-center px-4 py-6 max-w-md mx-auto w-full">
+    <!-- 상단 커버 배너 카드 (업로드된 박스 아트 감성 SVG 일러스트 포함) -->
+    <div class="w-full rounded-2xl overflow-hidden stone-card mb-5 relative">
+      <div class="relative h-44 w-full overflow-hidden flex flex-col items-center justify-center text-center px-4"
+           style="background: linear-gradient(180deg, #1b6ca8 0%, #4ea8de 45%, #d9a05b 78%, #8c5a2b 100%);">
+        <!-- 고대 유적지 & 사막 협곡 실루엣 SVG -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 180" preserveAspectRatio="none">
+          <circle cx="200" cy="95" r="56" fill="rgba(255, 243, 196, 0.35)" />
+          <path d="M0,125 Q110,95 210,120 T400,115 L400,180 L0,180 Z" fill="#c68b47" opacity="0.75" />
+          <g transform="translate(178, 66)" fill="#b07536" opacity="0.9">
+            <rect x="8" y="18" width="28" height="44" rx="4" />
+            <circle cx="22" cy="14" r="11" />
+            <rect x="2" y="56" width="40" height="16" rx="2" fill="#8f5922" />
+          </g>
+          <path d="M0,0 L75,0 L55,65 L85,120 L45,180 L0,180 Z" fill="#3b2818" opacity="0.92" />
+          <path d="M400,0 L325,0 L345,70 L315,125 L355,180 L400,180 Z" fill="#4a321e" opacity="0.92" />
+          <path d="M0,148 Q130,132 250,150 T400,142 L400,180 L0,180 Z" fill="#261b12" />
+        </svg>
+
+        <span class="relative z-10 inline-block bg-amber-600/95 text-amber-50 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow mb-1.5 border border-amber-300/40">
+          2명 전용 탐험 보드게임
+        </span>
+
+        <h1 class="relative z-10 font-title text-3xl sm:text-4xl font-black tracking-wider gold-logo-text leading-none">
+          LOST CITIES
+        </h1>
+        <p class="relative z-10 text-white font-black text-lg tracking-tight mt-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+          로스트 시티 탐험 점수 기록지
+        </p>
+      </div>
+
+      <!-- 제작자 표기 바 -->
+      <div class="bg-[#181410] px-4 py-2 flex items-center justify-between border-t border-amber-500/20 text-xs text-amber-200/80">
+        <span>챕터별 2인 동시 기록</span>
+        <span class="font-bold text-amber-400">제작자 천상민</span>
+      </div>
+    </div>
+
+    <!-- 게임 설정 폼 -->
+    <div class="w-full rounded-2xl stone-card p-4 sm:p-5 space-y-4">
+      <!-- 1. 플레이어 설정 (2인 고정, 이름 수정 가능) -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-amber-300/90">
+            🧭 탐험가 이름
+          </label>
+          <span class="text-[10px] bg-amber-500/15 text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/30 font-semibold">
+            2인 고정
+          </span>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <input
+              id="p1-name-input"
+              type="text"
+              maxlength="10"
+              value="탐험가 1"
+              placeholder="탐험가 1"
+              class="w-full bg-[#14110e] border border-amber-500/30 focus:border-amber-400 rounded-xl px-3 py-2 text-sm font-bold text-amber-50 outline-none transition"
+            />
+          </div>
+          <div>
+            <input
+              id="p2-name-input"
+              type="text"
+              maxlength="10"
+              value="탐험가 2"
+              placeholder="탐험가 2"
+              class="w-full bg-[#14110e] border border-sky-500/30 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-bold text-sky-50 outline-none transition"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 라운드 방식 설정 (단판승 vs 3판 2선승제) -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+          🏆 라운드 설정
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="mode-1-btn"
+            onclick="selectRoundMode(1)"
+            class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between bg-[#14110e] border-stone-700 text-stone-400"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="font-bold text-sm">단판승</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-800">1R</span>
+            </div>
+            <span class="text-[11px] mt-0.5 opacity-80">1라운드 단판 승부</span>
+          </button>
+
+          <button
+            type="button"
+            id="mode-3-btn"
+            onclick="selectRoundMode(3)"
+            class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between bg-amber-500/20 border-amber-400 text-amber-100 shadow-inner"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="font-bold text-sm">3판 2선승제</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-200 font-bold">3R</span>
+            </div>
+            <span class="text-[11px] mt-0.5 text-amber-200/80">3라운드 누적 승부</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 확장 미션 체크박스 -->
+      <div>
+        <label
+          for="expansion-checkbox"
+          class="flex items-center justify-between p-3 rounded-xl bg-[#14110e] border border-amber-500/25 cursor-pointer hover:border-amber-400/50 transition"
+        >
+          <div class="pr-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-bold text-amber-100">확장 미션 추가</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-600/30 text-teal-200 border border-teal-400/30">
+                CH.6 추가
+              </span>
+            </div>
+            <p class="text-[11px] text-stone-400 mt-0.5">
+              챕터 6 확장 미션 점수 직접 입력 포함
+            </p>
+          </div>
+          <div class="relative inline-flex items-center">
+            <input id="expansion-checkbox" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-stone-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-stone-200 after:rounded-full after:h-[20px] after:w-[20px] after:transition-all peer-checked:bg-amber-500"></div>
+          </div>
+        </label>
+      </div>
+
+      <!-- 4. 탐험 시작 버튼 -->
+      <button
+        type="button"
+        onclick="startExpedition()"
+        class="w-full py-3.5 rounded-xl font-black text-base tracking-wide text-stone-950 shadow-lg transition transform active:scale-[0.98] flex items-center justify-center gap-2"
+        style="background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);"
+      >
+        <span>🗺️ 탐험 시작</span>
+      </button>
+    </div>
+
+    <p class="text-[11px] text-stone-500 mt-3 text-center">
+      비용 -20 · 배율(×2~×4) · 숫자 8개+ 보너스 +20
+    </p>
+  </div>
+
+  <!-- ==================== 2. 메인 점수 계산 화면 (챕터 단위 단계별 진행) ==================== -->
+  <div id="game-screen" class="hidden flex-1 flex flex-col max-w-2xl mx-auto w-full pb-20">
+    <!-- 상단 고정 헤더: 라운드 & 실시간 누적 점수 & 챕터 진행 스텝 -->
+    <header class="sticky top-0 z-30 bg-[#15120e]/95 backdrop-blur-md border-b border-amber-500/25 px-2.5 pt-2 pb-2 shadow-lg space-y-1.5">
+      <!-- 최상단 바 -->
+      <div class="flex items-center justify-between">
+        <button
+          type="button"
+          onclick="confirmBackToSetup()"
+          class="text-[11px] text-stone-300 hover:text-amber-300 bg-stone-800/90 hover:bg-stone-700 px-2 py-1 rounded-lg border border-stone-700 flex items-center gap-1 transition"
+        >
+          <span>⚙️ 설정</span>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <span id="round-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">
+            1R / 3R
+          </span>
+          <button
+            type="button"
+            onclick="openRoundSummaryModal(true)"
+            class="text-[11px] text-sky-300 bg-sky-950/60 hover:bg-sky-900/60 px-2 py-0.5 rounded-lg border border-sky-500/30 font-semibold transition"
+          >
+            📊 현황표
+          </button>
+        </div>
+
+        <span class="text-[10px] text-amber-400/80 font-bold">제작 천상민</span>
+      </div>
+
+      <!-- 두 플레이어 실시간 라운드 누적 & 총 누적 스코어 바 -->
+      <div class="grid grid-cols-2 gap-1.5">
+        <!-- 플레이어 1 요약 -->
+        <div class="rounded-xl px-2.5 py-1.5 bg-[#1c1712] border border-amber-500/25 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span id="hdr-p0-name" class="text-xs font-black text-amber-100 truncate">탐험가 1</span>
+              <span id="hdr-p0-wins" class="text-[10px] font-bold px-1 rounded bg-black/50 text-amber-300 shrink-0">0승</span>
+            </div>
+            <div class="text-[10px] text-stone-400 leading-tight mt-0.5">
+              총 누적 <strong id="hdr-p0-total" class="text-amber-300 font-extrabold">0점</strong>
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-1.5">
+            <span class="text-[9px] text-stone-400 block leading-none">현재 R</span>
+            <span id="hdr-p0-round" class="text-base sm:text-lg font-black text-white leading-tight">0</span>
+          </div>
+        </div>
+
+        <!-- 플레이어 2 요약 -->
+        <div class="rounded-xl px-2.5 py-1.5 bg-[#1c1712] border border-sky-500/25 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+              <span id="hdr-p1-name" class="text-xs font-black text-sky-100 truncate">탐험가 2</span>
+              <span id="hdr-p1-wins" class="text-[10px] font-bold px-1 rounded bg-black/50 text-sky-300 shrink-0">0승</span>
+            </div>
+            <div class="text-[10px] text-stone-400 leading-tight mt-0.5">
+              총 누적 <strong id="hdr-p1-total" class="text-sky-300 font-extrabold">0점</strong>
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-1.5">
+            <span class="text-[9px] text-stone-400 block leading-none">현재 R</span>
+            <span id="hdr-p1-round" class="text-base sm:text-lg font-black text-white leading-tight">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 챕터 진행 스텝 인디케이터 (클릭 시 해당 챕터로 바로 이동) -->
+      <div id="chapter-stepper" class="grid grid-cols-5 gap-1">
+        <!-- JS로 챕터 1~5(또는 6) 스텝 버튼 렌더링 -->
+      </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-6 space-y-8">
-        <div class="flex flex-wrap justify-between items-center gap-4 bg-stone-900/40 p-4 rounded-xl border border-stone-800/60">
-            <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-stone-400 text-sm font-bold">👥 탐험가 목록</span>
-                    <span id="player-count" class="text-xs bg-stone-800 text-amber-400 px-2 py-0.5 rounded-full font-bold">1명</span>
-                </div>
-                <button onclick="resetCurrentRound()" class="bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/50 text-xs font-bold px-3 py-1.5 rounded-lg transition-all">
-                    🔄 현재 라운드 초기화
-                </button>
-                <button onclick="resetAllData()" class="bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold px-3 py-1.5 rounded-lg transition-all">
-                    ⚠️ 전체 데이터 초기화
-                </button>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="removePlayer()" class="bg-stone-800 hover:bg-stone-700 text-stone-300 text-sm font-bold px-4 py-2 rounded-xl transition-all border border-stone-700">
-                    ➖ 탐험가 삭제
-                </button>
-                <button onclick="addPlayer()" class="bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-lg shadow-amber-900/30 transition-all">
-                    ➕ 탐험가 추가
-                </button>
-            </div>
-        </div>
+    <!-- 현재 챕터 컴팩트 타이틀 배너 -->
+    <section id="chapter-banner" class="mx-2.5 mt-2 rounded-xl px-3 py-2 border transition-all">
+      <!-- JS로 현재 챕터 타이틀 렌더링 -->
+    </section>
 
-        <section class="dungeon-card rounded-2xl p-5 border-amber-900/30">
-            <div class="flex justify-between items-center mb-4">
-                <div class="flex items-center gap-2">
-                    <span class="text-amber-500 text-xl">🏆</span>
-                    <h2 class="text-lg font-bold font-cinzel text-stone-200 tracking-wide">실시간 순위</h2>
-                </div>
-            </div>
-            <div id="leaderboard-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        </section>
-
-        <div id="players-container" class="space-y-10"></div>
+    <!-- 플레이어 1 & 플레이어 2 동시 기록 영역 -->
+    <main id="dual-players-container" class="px-2.5 mt-2 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+      <!-- JS로 탐험가 1 & 탐험가 2의 현재 챕터 입력 카드 동시 렌더링 -->
     </main>
 
-    <footer class="text-center py-8 text-stone-600 text-xs border-t border-stone-900 mt-12">
-        <p class="font-cinzel">Lost Cities 천상민</p>
+    <!-- 하단 고정 내비게이션 바 (이전 챕터 / 다음 챕터 또는 라운드 정산하기) -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 bg-[#15120e]/95 backdrop-blur-md border-t border-amber-500/25 px-2.5 py-2">
+      <div class="max-w-2xl mx-auto flex items-center gap-2">
+        <button
+          type="button"
+          id="prev-chapter-btn"
+          onclick="goPrevChapter()"
+          class="px-3 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-40 disabled:pointer-events-none border border-stone-600 text-xs font-bold text-stone-200 whitespace-nowrap transition active:scale-95"
+        >
+          ← 이전
+        </button>
+
+        <button
+          type="button"
+          id="next-chapter-btn"
+          onclick="goNextChapter()"
+          class="flex-1 py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm text-stone-950 shadow-lg transition active:scale-[0.98] flex items-center justify-center gap-1"
+          style="background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);"
+        >
+          <!-- JS로 다음 챕터명 또는 라운드 정산하기 렌더링 -->
+        </button>
+      </div>
     </footer>
+  </div>
 
-    <script>
-        const GROUPS = [
-            { id: 'yellow', name: '노랑색', color: 'text-amber-400', border: 'border-amber-500/30', bgBadge: 'bg-amber-950/40' },
-            { id: 'blue', name: '파랑색', color: 'text-sky-400', border: 'border-sky-500/30', bgBadge: 'bg-sky-950/40' },
-            { id: 'purple', name: '보라색', color: 'text-purple-400', border: 'border-purple-500/30', bgBadge: 'bg-purple-950/40' },
-            { id: 'green', name: '초록색', color: 'text-emerald-400', border: 'border-emerald-500/30', bgBadge: 'bg-emerald-950/40' },
-            { id: 'red', name: '빨간색', color: 'text-rose-400', border: 'border-rose-500/30', bgBadge: 'bg-rose-950/40' }
-        ];
+  <!-- ==================== 3. 라운드 정산 상세표 모달 ==================== -->
+  <div id="round-summary-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="stone-card rounded-2xl w-full max-w-md p-5 space-y-4 border border-amber-400/40 my-auto">
+      <div class="flex items-center justify-between border-b border-stone-700 pb-3">
+        <div>
+          <span id="summary-modal-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
+            1라운드 정산표
+          </span>
+          <h2 id="summary-modal-title" class="text-lg font-black text-white mt-1">
+            챕터별 탐험 결과 요약
+          </h2>
+        </div>
+        <button type="button" onclick="closeRoundSummaryModal()" class="text-stone-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
 
-        let currentRound = 1;
-        let players = [
-            { id: 1, name: '탐험가 1', data: { 1: createRoundData(), 2: createRoundData(), 3: createRoundData() } }
-        ];
+      <!-- 챕터 1~5(6) 상세 점수 테이블 -->
+      <div id="round-breakdown-table" class="overflow-x-auto">
+        <!-- JS 동적 렌더링 -->
+      </div>
 
-        function createRoundData() {
-            let obj = {};
-            GROUPS.forEach(g => {
-                obj[g.id] = createSingleGroupData();
-            });
-            return obj;
+      <!-- 이전 라운드 히스토리 요약 (다라운드일 경우) -->
+      <div id="past-rounds-box" class="hidden bg-[#14110e] rounded-xl p-3 border border-stone-800 text-xs">
+        <!-- JS 동적 렌더링 -->
+      </div>
+
+      <div id="summary-modal-actions" class="pt-1">
+        <!-- JS로 '닫기' 또는 '다음 라운드로 이동' / '최종 승자 발표' 버튼 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 최종 결과 / 승리 판정 모달 ==================== -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="stone-card rounded-2xl w-full max-w-md p-5 space-y-4 border-2 border-amber-400/50 my-auto">
+      <div class="text-center space-y-1">
+        <span class="inline-block text-xs font-bold px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+          탐험 최종 결과
+        </span>
+        <h2 id="winner-headline" class="text-2xl font-black text-white pt-1">
+          🏆 탐험가 1 승리!
+        </h2>
+        <p id="winner-subtext" class="text-xs text-stone-300">
+          총점 145점 vs 112점
+        </p>
+      </div>
+
+      <!-- 최종 스코어 비교 카드 -->
+      <div class="grid grid-cols-2 gap-3">
+        <div id="res-card-0" class="rounded-xl p-3.5 bg-[#14110e] border border-amber-500/30 text-center">
+          <div id="res-p0-name" class="text-xs font-bold text-amber-200 truncate">탐험가 1</div>
+          <div id="res-p0-total" class="text-3xl font-black text-white my-1">0</div>
+          <div id="res-p0-wins" class="text-[11px] text-amber-400 font-semibold">0승 달성</div>
+        </div>
+        <div id="res-card-1" class="rounded-xl p-3.5 bg-[#14110e] border border-stone-700 text-center">
+          <div id="res-p1-name" class="text-xs font-bold text-stone-300 truncate">탐험가 2</div>
+          <div id="res-p1-total" class="text-3xl font-black text-white my-1">0</div>
+          <div id="res-p1-wins" class="text-[11px] text-stone-400 font-semibold">0승 달성</div>
+        </div>
+      </div>
+
+      <!-- 라운드 상세 내역 -->
+      <div id="result-rounds-detail" class="bg-[#14110e] rounded-xl p-3 border border-stone-800 text-xs">
+        <!-- 상세 내역 -->
+      </div>
+
+      <!-- 액션 버튼들 -->
+      <div class="space-y-2 pt-1">
+        <button
+          type="button"
+          onclick="copyResultToClipboard()"
+          class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
+        >
+          <span>📋 탐험 결과 텍스트 복사 (공유용)</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="rematchSameSettings()"
+            class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs sm:text-sm transition active:scale-[0.98]"
+          >
+            🔄 같은 설정 재대결
+          </button>
+          <button
+            type="button"
+            onclick="returnToSetup()"
+            class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-600 font-bold text-xs sm:text-sm transition active:scale-[0.98]"
+          >
+            ⚙️ 처음 설정으로
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-stone-500">
+        LOST CITIES 탐험 점수 기록지 · 제작자 천상민
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 커스텀 확인/알림 모달 (alert/confirm 대체) ==================== -->
+  <div id="dialog-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="stone-card rounded-2xl w-full max-w-xs p-5 space-y-4 border border-amber-500/35">
+      <h3 id="dialog-title" class="text-base font-black text-amber-300">안내</h3>
+      <p id="dialog-message" class="text-xs text-stone-200 leading-relaxed whitespace-pre-line"></p>
+      <div id="dialog-actions" class="flex items-center justify-end gap-2 pt-1">
+        <!-- 버튼 동적 생성 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-amber-500 text-stone-950 font-bold text-xs px-4 py-2 rounded-full shadow-xl">
+    복사되었습니다!
+  </div>
+
+  <script>
+    /**
+     * 단일 챕터(탐험로) 점수 계산 공식
+     * - 확장 미션(chId === 'expansion')일 경우: 직접 입력한 확장 점수 그대로 적용
+     * - 일반 탐험로(노랑/파랑/보라/초록/빨강)일 경우:
+     *   - 탐험 배율 카드 + 점수 마커(2~10)가 모두 0개이면 0점
+     *   - 1개 이상 체크 시:
+     *     1) 기본 점수 = (점수 마커 합계 - 20) × (1 + 탐험 배율 체크 수)
+     *     2) 8장 보너스 = 오직 점수 마커(2~10) 중에서 8개 이상 체크되었을 때만 +20점 (배율 곱셈 미적용, 맨 마지막에 합산)
+     */
+    function calculateChapterScore(chState, chId) {
+      if (chId === 'expansion') {
+        const expScore = Number(chState.score) || 0;
+        return {
+          isExpansion: true,
+          started: expScore !== 0,
+          score: expScore
+        };
+      }
+
+      const wagerCount = chState.wagers.filter(Boolean).length;
+      const numberCount = chState.numbers.size;
+      const totalSelected = wagerCount + numberCount;
+
+      if (totalSelected === 0) {
+        return {
+          isExpansion: false,
+          started: false,
+          score: 0,
+          numberSum: 0,
+          wagerCount: 0,
+          numberCount: 0,
+          multiplier: 1,
+          hasBonus: false
+        };
+      }
+
+      let numberSum = 0;
+      chState.numbers.forEach(num => {
+        numberSum += num;
+      });
+
+      const multiplier = 1 + wagerCount; // 0개=x1, 1개=x2, 2개=x3, 3개=x4
+      const multipliedBase = (numberSum - 20) * multiplier;
+      const hasBonus = numberCount >= 8; // 오직 숫자(2~10) 마커 8개 이상일 때만 보너스
+      const bonusScore = hasBonus ? 20 : 0; // 배율 적용 후 맨 마지막에 합산
+      const finalScore = multipliedBase + bonusScore;
+
+      return {
+        isExpansion: false,
+        started: true,
+        score: finalScore,
+        numberSum,
+        wagerCount,
+        numberCount,
+        multiplier,
+        hasBonus
+      };
+    }
+
+    // ==================== 게임 상수 및 상태 관리 ====================
+    const NUMBER_CARDS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+    const CHAPTERS = [
+      {
+        id: 'yellow',
+        chapterNum: 1,
+        shortName: '노랑',
+        name: '노랑색 탐험',
+        icon: '🟨',
+        titleColor: 'text-amber-300',
+        bannerBg: 'bg-amber-950/60 border-amber-500/40',
+        stepActive: 'bg-amber-500 border-amber-300 text-stone-950 font-black shadow',
+        stepDone: 'bg-amber-950/70 border-amber-500/50 text-amber-200',
+        investActiveBtn: 'bg-amber-500/30 border-amber-400 text-amber-100 shadow-inner',
+        activeBtn: 'bg-amber-400 border-amber-200 text-stone-950 shadow'
+      },
+      {
+        id: 'blue',
+        chapterNum: 2,
+        shortName: '파랑',
+        name: '파랑색 탐험',
+        icon: '🟦',
+        titleColor: 'text-sky-300',
+        bannerBg: 'bg-sky-950/60 border-sky-500/40',
+        stepActive: 'bg-sky-500 border-sky-300 text-stone-950 font-black shadow',
+        stepDone: 'bg-sky-950/70 border-sky-500/50 text-sky-200',
+        investActiveBtn: 'bg-sky-500/30 border-sky-400 text-sky-100 shadow-inner',
+        activeBtn: 'bg-sky-400 border-sky-200 text-stone-950 shadow'
+      },
+      {
+        id: 'purple',
+        chapterNum: 3,
+        shortName: '보라',
+        name: '보라색 탐험',
+        icon: '🟪',
+        titleColor: 'text-purple-300',
+        bannerBg: 'bg-purple-950/60 border-purple-500/40',
+        stepActive: 'bg-purple-500 border-purple-300 text-white font-black shadow',
+        stepDone: 'bg-purple-950/70 border-purple-500/50 text-purple-200',
+        investActiveBtn: 'bg-purple-500/30 border-purple-400 text-purple-100 shadow-inner',
+        activeBtn: 'bg-purple-400 border-purple-200 text-stone-950 shadow'
+      },
+      {
+        id: 'green',
+        chapterNum: 4,
+        shortName: '초록',
+        name: '초록색 탐험',
+        icon: '🟩',
+        titleColor: 'text-emerald-300',
+        bannerBg: 'bg-emerald-950/60 border-emerald-500/40',
+        stepActive: 'bg-emerald-500 border-emerald-300 text-stone-950 font-black shadow',
+        stepDone: 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200',
+        investActiveBtn: 'bg-emerald-500/30 border-emerald-400 text-emerald-100 shadow-inner',
+        activeBtn: 'bg-emerald-400 border-emerald-200 text-stone-950 shadow'
+      },
+      {
+        id: 'red',
+        chapterNum: 5,
+        shortName: '빨강',
+        name: '빨강색 탐험',
+        icon: '🟥',
+        titleColor: 'text-rose-300',
+        bannerBg: 'bg-rose-950/60 border-rose-500/40',
+        stepActive: 'bg-rose-500 border-rose-300 text-white font-black shadow',
+        stepDone: 'bg-rose-950/70 border-rose-500/50 text-rose-200',
+        investActiveBtn: 'bg-rose-500/30 border-rose-400 text-rose-100 shadow-inner',
+        activeBtn: 'bg-rose-400 border-rose-200 text-stone-950 shadow'
+      },
+      {
+        id: 'expansion',
+        chapterNum: 6,
+        shortName: '확장',
+        name: '확장 미션 탐험',
+        icon: '🧭',
+        titleColor: 'text-teal-300',
+        bannerBg: 'bg-teal-950/60 border-teal-500/40',
+        stepActive: 'bg-teal-400 border-teal-200 text-stone-950 font-black shadow',
+        stepDone: 'bg-teal-950/70 border-teal-500/50 text-teal-200',
+        investActiveBtn: 'bg-teal-500/30 border-teal-400 text-teal-100 shadow-inner',
+        activeBtn: 'bg-teal-400 border-teal-200 text-stone-950 shadow'
+      }
+    ];
+
+    let gameState = {
+      players: ['탐험가 1', '탐험가 2'],
+      totalRounds: 3,
+      useExpansion: false,
+      currentRound: 1,
+      currentChapterIdx: 0,
+      roundHistory: [],
+      currentData: []
+    };
+
+    function getActiveChapters() {
+      return gameState.useExpansion ? CHAPTERS : CHAPTERS.slice(0, 5);
+    }
+
+    function createEmptyPlayerBoard() {
+      const board = {};
+      CHAPTERS.forEach(ch => {
+        if (ch.id === 'expansion') {
+          board[ch.id] = {
+            score: 0
+          };
+        } else {
+          board[ch.id] = {
+            wagers: [false, false, false],
+            numbers: new Set()
+          };
+        }
+      });
+      return board;
+    }
+
+    function selectRoundMode(rounds) {
+      gameState.totalRounds = rounds;
+      const btn1 = document.getElementById('mode-1-btn');
+      const btn3 = document.getElementById('mode-3-btn');
+      if (!btn1 || !btn3) return;
+
+      if (rounds === 1) {
+        btn1.className = 'p-2.5 rounded-xl border text-left transition flex flex-col justify-between bg-amber-500/20 border-amber-400 text-amber-100 shadow-inner';
+        btn3.className = 'p-2.5 rounded-xl border text-left transition flex flex-col justify-between bg-[#14110e] border-stone-700 text-stone-400';
+      } else {
+        btn3.className = 'p-2.5 rounded-xl border text-left transition flex flex-col justify-between bg-amber-500/20 border-amber-400 text-amber-100 shadow-inner';
+        btn1.className = 'p-2.5 rounded-xl border text-left transition flex flex-col justify-between bg-[#14110e] border-stone-700 text-stone-400';
+      }
+    }
+
+    function startExpedition() {
+      const p1Val = document.getElementById('p1-name-input').value.trim();
+      const p2Val = document.getElementById('p2-name-input').value.trim();
+      const useExp = document.getElementById('expansion-checkbox').checked;
+
+      gameState.players = [p1Val || '탐험가 1', p2Val || '탐험가 2'];
+      gameState.useExpansion = useExp;
+      gameState.currentRound = 1;
+      gameState.currentChapterIdx = 0;
+      gameState.roundHistory = [];
+      gameState.currentData = [createEmptyPlayerBoard(), createEmptyPlayerBoard()];
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      renderAllGameUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function calculatePlayerRoundTotal(playerIdx) {
+      const chapters = getActiveChapters();
+      let sum = 0;
+      chapters.forEach(ch => {
+        sum += calculateChapterScore(gameState.currentData[playerIdx][ch.id], ch.id).score;
+      });
+      return sum;
+    }
+
+    function getAccumulatedStats(playerIdx) {
+      let pastScore = 0;
+      let wins = 0;
+      gameState.roundHistory.forEach(r => {
+        pastScore += r.scores[playerIdx];
+        const oppIdx = playerIdx === 0 ? 1 : 0;
+        if (r.scores[playerIdx] > r.scores[oppIdx]) {
+          wins += 1;
+        }
+      });
+      return { pastScore, wins };
+    }
+
+    function togglePlayerWager(playerIdx, wagerIdx) {
+      const ch = getActiveChapters()[gameState.currentChapterIdx];
+      const wagers = gameState.currentData[playerIdx][ch.id].wagers;
+      wagers[wagerIdx] = !wagers[wagerIdx];
+      renderAllGameUI();
+    }
+
+    function togglePlayerNumber(playerIdx, num) {
+      const ch = getActiveChapters()[gameState.currentChapterIdx];
+      const numSet = gameState.currentData[playerIdx][ch.id].numbers;
+      if (numSet.has(num)) {
+        numSet.delete(num);
+      } else {
+        numSet.add(num);
+      }
+      renderAllGameUI();
+    }
+
+    function setPlayerExpansionScore(playerIdx, rawValue) {
+      const parsed = parseInt(rawValue, 10);
+      gameState.currentData[playerIdx].expansion.score = Number.isNaN(parsed) ? 0 : parsed;
+      renderAllGameUI();
+    }
+
+    function adjustPlayerExpansionScore(playerIdx, delta) {
+      const current = Number(gameState.currentData[playerIdx].expansion.score) || 0;
+      gameState.currentData[playerIdx].expansion.score = current + delta;
+      renderAllGameUI();
+    }
+
+    function resetPlayerCurrentChapter(playerIdx) {
+      const ch = getActiveChapters()[gameState.currentChapterIdx];
+      if (ch.id === 'expansion') {
+        gameState.currentData[playerIdx][ch.id] = {
+          score: 0
+        };
+      } else {
+        gameState.currentData[playerIdx][ch.id] = {
+          wagers: [false, false, false],
+          numbers: new Set()
+        };
+      }
+      renderAllGameUI();
+    }
+
+    function jumpToChapter(idx) {
+      const chapters = getActiveChapters();
+      if (idx >= 0 && idx < chapters.length) {
+        gameState.currentChapterIdx = idx;
+        renderAllGameUI();
+      }
+    }
+
+    function goPrevChapter() {
+      if (gameState.currentChapterIdx > 0) {
+        gameState.currentChapterIdx -= 1;
+        renderAllGameUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function goNextChapter() {
+      const chapters = getActiveChapters();
+      if (gameState.currentChapterIdx < chapters.length - 1) {
+        gameState.currentChapterIdx += 1;
+        renderAllGameUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        openRoundSummaryModal(false);
+      }
+    }
+
+    function renderHeaderAndStepper() {
+      const p0Round = calculatePlayerRoundTotal(0);
+      const p1Round = calculatePlayerRoundTotal(1);
+      const p0Stats = getAccumulatedStats(0);
+      const p1Stats = getAccumulatedStats(1);
+
+      document.getElementById('hdr-p0-name').textContent = gameState.players[0];
+      document.getElementById('hdr-p1-name').textContent = gameState.players[1];
+      document.getElementById('hdr-p0-wins').textContent = `${p0Stats.wins}승`;
+      document.getElementById('hdr-p1-wins').textContent = `${p1Stats.wins}승`;
+      document.getElementById('hdr-p0-total').textContent = `${p0Stats.pastScore + p0Round}점`;
+      document.getElementById('hdr-p1-total').textContent = `${p1Stats.pastScore + p1Round}점`;
+      document.getElementById('hdr-p0-round').textContent = `${p0Round}`;
+      document.getElementById('hdr-p1-round').textContent = `${p1Round}`;
+
+      // 라운드 배지
+      const roundBadge = document.getElementById('round-badge');
+      if (gameState.totalRounds === 1) {
+        roundBadge.textContent = '단판승 (1R)';
+      } else {
+        roundBadge.textContent = `${gameState.currentRound}R / 총 ${gameState.totalRounds}R`;
+      }
+
+      // 챕터 스텝 인디케이터 렌더링
+      const chapters = getActiveChapters();
+      const stepper = document.getElementById('chapter-stepper');
+      stepper.className = `grid ${chapters.length === 6 ? 'grid-cols-6' : 'grid-cols-5'} gap-1`;
+
+      stepper.innerHTML = chapters.map((ch, idx) => {
+        const isCurrent = idx === gameState.currentChapterIdx;
+        const p0Started = calculateChapterScore(gameState.currentData[0][ch.id], ch.id).started;
+        const p1Started = calculateChapterScore(gameState.currentData[1][ch.id], ch.id).started;
+        const hasAnyInput = p0Started || p1Started;
+
+        let btnStyle = 'bg-[#1a1612] border-stone-700/80 text-stone-400 hover:border-stone-500';
+        if (isCurrent) {
+          btnStyle = ch.stepActive;
+        } else if (hasAnyInput) {
+          btnStyle = ch.stepDone;
         }
 
-        function createSingleGroupData() {
-            return { 
-                expansionCount: 0, 
-                over8Bonus: false, 
-                clickedItems: { 
-                    2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false, 
-                    'exp1': false, 'exp2': false, 'exp3': false 
-                } 
-            };
-        }
+        return `
+          <button
+            type="button"
+            onclick="jumpToChapter(${idx})"
+            class="py-1 px-0.5 rounded-lg border text-center transition flex flex-col items-center justify-center leading-none ${btnStyle}"
+          >
+            <span class="text-[8px] opacity-80">CH.${ch.chapterNum}</span>
+            <span class="text-[11px] font-bold mt-0.5">${ch.icon}${ch.shortName}</span>
+          </button>
+        `;
+      }).join('');
+    }
 
-        function calculateGroupScore(groupData) {
-            let clickSum = 0;
-            let hasAnyClick = false;
-            
-            for(let key in groupData.clickedItems) {
-                if(groupData.clickedItems[key]) {
-                    hasAnyClick = true;
-                    if(!key.startsWith('exp')) {
-                        clickSum += parseInt(key);
-                    }
-                }
-            }
+    /**
+     * 현재 챕터 타이틀 배너 + 두 플레이어 동시 기록 카드 + 하단 내비게이션 렌더링
+     */
+    function renderCurrentChapterStage() {
+      const chapters = getActiveChapters();
+      const ch = chapters[gameState.currentChapterIdx];
+      const isExp = ch.id === 'expansion';
 
-            if(!hasAnyClick) return 0;
+      // 1. 컴팩트 챕터 타이틀 배너
+      const banner = document.getElementById('chapter-banner');
+      banner.className = `mx-2.5 mt-2 rounded-xl px-3 py-2 border transition-all ${ch.bannerBg}`;
+      banner.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xl sm:text-2xl shrink-0">${ch.icon}</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-black/45 text-stone-200 border border-white/10 shrink-0">
+                CH.${ch.chapterNum}/${chapters.length}
+              </span>
+              <h2 class="text-sm sm:text-base font-black ${ch.titleColor} truncate">
+                ${ch.name}
+              </h2>
+            </div>
+          </div>
+          <span class="text-[10px] text-stone-300/85 font-semibold shrink-0">
+            ${isExp ? '점수 숫자 입력' : '미개시 0점 · 숫자8개+ +20'}
+          </span>
+        </div>
+      `;
 
-            let subtotal = clickSum - 20;
+      // 2. 플레이어 1 & 플레이어 2 동시 기록 카드 렌더링 (모바일 한눈에 보기 최적화)
+      const container = document.getElementById('dual-players-container');
+      container.innerHTML = [0, 1].map(playerIdx => {
+        const playerName = gameState.players[playerIdx];
+        const state = gameState.currentData[playerIdx][ch.id];
+        const calc = calculateChapterScore(state, ch.id);
+        const playerAccentDot = playerIdx === 0 ? 'bg-amber-400' : 'bg-sky-400';
+        const playerCardBorder = playerIdx === 0 ? 'border-amber-500/30' : 'border-sky-500/30';
 
-            let expCount = 0;
-            if(groupData.clickedItems['exp1']) expCount++;
-            if(groupData.clickedItems['exp2']) expCount++;
-            if(groupData.clickedItems['exp3']) expCount++;
+        // 확장 미션(CH.6) 전용 렌더링: 숫자로 점수 직접 입력 및 빠른 증감 버튼
+        if (isExp) {
+          const scoreText = calc.score > 0 ? `+${calc.score}점` : `${calc.score}점`;
+          const scoreBadgeClass = calc.score > 0
+            ? 'text-teal-300 bg-teal-950/90 border-teal-500/50'
+            : calc.score < 0
+            ? 'text-rose-300 bg-rose-950/90 border-rose-500/50'
+            : 'text-stone-300 bg-stone-800 border-stone-700';
 
-            let multiplier = 1;
-            if(expCount === 1) multiplier = 2;
-            else if(expCount === 2) multiplier = 3;
-            else if(expCount >= 3) multiplier = 4;
-
-            let multipliedScore = subtotal * multiplier;
-            let expansionBonus = (groupData.expansionCount || 0) * 10;
-            let over8 = groupData.over8Bonus ? 20 : 0;
-
-            return multipliedScore + expansionBonus + over8;
-        }
-
-        function calculatePlayerRoundTotal(player, round) {
-            return GROUPS.reduce((acc, g) => acc + calculateGroupScore(player.data[round][g.id]), 0);
-        }
-
-        function calculatePlayerGrandTotal(player) {
-            return calculatePlayerRoundTotal(player, 1) + calculatePlayerRoundTotal(player, 2) + calculatePlayerRoundTotal(player, 3);
-        }
-
-        function resetCurrentRound() {
-            if(confirm('현재 라운드의 모든 입력 내용이 초기화됩니다. 진행하시겠습니까?')) {
-                players.forEach(p => {
-                    p.data[currentRound] = createRoundData();
-                });
-                renderApp();
-            }
-        }
-
-        function resetAllData() {
-            if(confirm('모든 라운드와 플레이어 데이터가 초기화됩니다. 탐험가 1명 상태로 되돌립니다.')) {
-                players = [
-                    { id: 1, name: '탐험가 1', data: { 1: createRoundData(), 2: createRoundData(), 3: createRoundData() } }
-                ];
-                renderApp();
-            }
-        }
-
-        function resetGroup(playerId, groupId) {
-            let p = players.find(x => x.id === playerId);
-            if(p) {
-                p.data[currentRound][groupId] = createSingleGroupData();
-                renderApp();
-            }
-        }
-
-        function renderApp() {
-            const container = document.getElementById('players-container');
-            document.getElementById('player-count').innerText = `${players.length}명`;
-            
-            const lContainer = document.getElementById('leaderboard-container');
-            let sorted = [...players].map(p => ({...p, total: calculatePlayerGrandTotal(p)})).sort((a, b) => b.total - a.total);
-            lContainer.innerHTML = sorted.map((p, i) => `
-                <div class="bg-stone-900 rounded-xl p-3 border border-stone-800 flex items-center justify-between">
-                    <div class="font-bold text-stone-200 text-sm">#${i+1} ${p.name}</div>
-                    <div class="text-amber-500 font-black font-cinzel">${p.total}점</div>
+          return `
+            <article class="stone-card rounded-2xl p-3 border ${playerCardBorder} flex flex-col justify-between space-y-2.5">
+              <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${playerAccentDot} shrink-0"></span>
+                    <h3 class="text-sm font-black text-white truncate">${playerName}</h3>
+                  </div>
+                  <p class="text-[11px] text-stone-300/90 mt-0.5 font-medium truncate">
+                    확장 미션 합산 점수 입력
+                  </p>
                 </div>
-            `).join('');
 
-            container.innerHTML = players.map(p => `
-                <div class="dungeon-card rounded-2xl p-6 border-stone-800">
-                    <div class="flex justify-between items-center mb-6 gap-2">
-                        <div class="flex items-center gap-3">
-                            <input type="text" value="${p.name}" oninput="players.find(x=>x.id==${p.id}).name=this.value; renderLeaderboardOnly();" class="dungeon-input px-3 py-1.5 rounded-lg font-bold text-sm w-36">
-                            <button onclick="removeSpecificPlayer(${p.id})" class="text-xs text-stone-500 hover:text-rose-400">삭제</button>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-xs text-stone-400">R${currentRound} 점수: <span id="r-total-${p.id}" class="text-amber-400 font-bold">${calculatePlayerRoundTotal(p, currentRound)}점</span></div>
-                            <div id="g-total-${p.id}" class="text-amber-300 font-bold font-cinzel text-lg">3라운드 총합: ${calculatePlayerGrandTotal(p)}점</div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-                        ${GROUPS.map(g => {
-                            let gData = p.data[currentRound][g.id];
-                            return `
-                                <div class="bg-stone-950 p-4 rounded-xl border ${g.border} flex flex-col justify-between gap-3">
-                                    <div>
-                                        <div class="flex justify-between items-center mb-3">
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-xs font-bold ${g.color}">${g.name} 탐험</span>
-                                                <button type="button" onclick="resetGroup(${p.id}, '${g.id}')" class="text-[10px] bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 px-1.5 py-0.5 rounded border border-stone-800 transition-all" title="이 그룹 초기화">초기화</button>
-                                            </div>
-                                            <span id="score-${p.id}-${g.id}" class="text-xs font-bold text-stone-200">${calculateGroupScore(gData)}점</span>
-                                        </div>
-                                        <div class="space-y-1.5 mb-3">
-                                            <span class="text-[10px] text-stone-400 block font-medium">점수 마커 (2~10)</span>
-                                            <div class="grid grid-cols-5 gap-1">
-                                                ${[2,3,4,5,6,7,8,9,10].map(k => `<button type="button" onclick="toggleItem(${p.id}, '${g.id}', '${k}')" class="dungeon-btn ${gData.clickedItems[k] ? 'active' : ''} text-[10px] py-1 rounded font-bold">${k}</button>`).join('')}
-                                            </div>
-                                        </div>
-                                        <div class="space-y-1.5">
-                                            <span class="text-[10px] text-stone-400 block font-medium">탐험 (연구배율: x2/x3/x4)</span>
-                                            <div class="grid grid-cols-3 gap-1">
-                                                ${['exp1', 'exp2', 'exp3'].map((k, idx) => `<button type="button" onclick="toggleItem(${p.id}, '${g.id}', '${k}')" class="dungeon-btn ${gData.clickedItems[k] ? 'active' : ''} text-[10px] py-1 rounded font-bold">탐험${idx+1}</button>`).join('')}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="space-y-2 pt-2 border-t border-stone-900 text-xs">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-[11px] text-stone-300">확장 버전 (+10점)</span>
-                                            <div class="flex items-center gap-1">
-                                                <button type="button" onclick="adjustExpansion(${p.id}, '${g.id}', -1)" class="px-1.5 bg-stone-800 rounded text-stone-300">-</button>
-                                                <span class="w-5 text-center text-amber-400 font-bold">${gData.expansionCount || 0}</span>
-                                                <button type="button" onclick="adjustExpansion(${p.id}, '${g.id}', 1)" class="px-1.5 bg-stone-800 rounded text-stone-300">+</button>
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center justify-between bg-stone-900/60 px-2 py-1.5 rounded border border-stone-800">
-                                            <span class="text-[11px] text-stone-300">8장 이상 보너스 (+20)</span>
-                                            <input type="checkbox" ${gData.over8Bonus ? 'checked' : ''} onchange="toggleOver8(${p.id}, '${g.id}', this.checked)" class="w-4 h-4 accent-amber-600 cursor-pointer rounded">
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-sm font-black px-2 py-1 rounded-lg border ${scoreBadgeClass}">
+                    ${scoreText}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="resetPlayerCurrentChapter(${playerIdx})"
+                    class="p-1.5 rounded-lg bg-stone-800/90 hover:bg-rose-950/70 text-stone-400 hover:text-rose-300 border border-stone-700 text-xs transition"
+                    title="초기화"
+                  >
+                    ↺
+                  </button>
                 </div>
-            `).join('');
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="adjustPlayerExpansionScore(${playerIdx}, -10)"
+                  class="marker-btn px-3 h-11 rounded-xl bg-[#14110e] border border-stone-700 hover:border-stone-500 text-stone-200 font-black text-xs shrink-0"
+                >
+                  -10
+                </button>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  value="${calc.score === 0 ? '' : calc.score}"
+                  placeholder="0"
+                  onchange="setPlayerExpansionScore(${playerIdx}, this.value)"
+                  class="w-full h-11 bg-[#14110e] border border-teal-500/40 focus:border-teal-400 rounded-xl px-3 text-center text-lg font-black text-teal-200 outline-none"
+                />
+                <button
+                  type="button"
+                  onclick="adjustPlayerExpansionScore(${playerIdx}, 10)"
+                  class="marker-btn px-3 h-11 rounded-xl bg-teal-500/20 border border-teal-400/50 hover:bg-teal-500/30 text-teal-200 font-black text-xs shrink-0"
+                >
+                  +10
+                </button>
+              </div>
+            </article>
+          `;
         }
 
-        function toggleItem(playerId, groupId, key) {
-            let p = players.find(x => x.id === playerId);
-            if(p) {
-                let d = p.data[currentRound][groupId].clickedItems;
-                d[key] = !d[key];
-                renderApp();
-            }
+        // 일반 색깔 탐험로(CH.1 ~ CH.5) 렌더링
+        let scoreText = '0점';
+        let scoreBadgeClass = 'text-stone-300 bg-stone-800 border-stone-700';
+        let formulaSummary = '미개시 (0점)';
+
+        if (calc.started) {
+          scoreText = calc.score > 0 ? `+${calc.score}점` : `${calc.score}점`;
+          if (calc.score > 0) {
+            scoreBadgeClass = 'text-emerald-300 bg-emerald-950/90 border-emerald-500/50';
+          } else if (calc.score < 0) {
+            scoreBadgeClass = 'text-rose-300 bg-rose-950/90 border-rose-500/50';
+          } else {
+            scoreBadgeClass = 'text-amber-200 bg-amber-950/70 border-amber-500/50';
+          }
+
+          formulaSummary = `(${calc.numberSum}-20)×${calc.multiplier}${calc.hasBonus ? ' +20' : ''} = ${calc.score > 0 ? '+' + calc.score : calc.score}`;
         }
 
-        function adjustExpansion(playerId, groupId, delta) {
-            let p = players.find(x => x.id === playerId);
-            if(p) {
-                let gData = p.data[currentRound][groupId];
-                gData.expansionCount = Math.max(0, (gData.expansionCount || 0) + delta);
-                renderApp();
-            }
-        }
+        // 탐험 배율 버튼 (1장 ×2, 2장 ×3, 3장 ×4)
+        const wagerHtml = [0, 1, 2].map(wIdx => {
+          const isChecked = state.wagers[wIdx];
+          const labels = ['1장 ×2', '2장 ×3', '3장 ×4'];
+          return `
+            <button
+              type="button"
+              onclick="togglePlayerWager(${playerIdx}, ${wIdx})"
+              class="marker-btn py-1.5 px-1 rounded-lg border text-[11px] font-bold flex items-center justify-center gap-1 ${
+                isChecked
+                  ? ch.investActiveBtn
+                  : 'bg-[#14110e] border-stone-700/90 text-stone-400 hover:border-stone-500'
+              }"
+            >
+              <span>🤝</span>
+              <span>${labels[wIdx]}</span>
+            </button>
+          `;
+        }).join('');
 
-        function toggleOver8(playerId, groupId, isChecked) {
-            let p = players.find(x => x.id === playerId);
-            if(p) {
-                p.data[currentRound][groupId].over8Bonus = isChecked;
-                renderApp();
-            }
-        }
+        // 점수 마커 2~10 버튼 (5열 컴팩트 그리드, 터치 높이 38px)
+        const numbersHtml = NUMBER_CARDS.map(num => {
+          const isChecked = state.numbers.has(num);
+          return `
+            <button
+              type="button"
+              onclick="togglePlayerNumber(${playerIdx}, ${num})"
+              class="marker-btn h-9 sm:h-10 rounded-lg border text-sm font-black flex items-center justify-center ${
+                isChecked
+                  ? ch.activeBtn
+                  : 'bg-[#14110e] border-stone-700/80 text-stone-300 hover:border-stone-500'
+              }"
+            >
+              ${num}
+            </button>
+          `;
+        }).join('');
 
-        function renderLeaderboardOnly() {
-            const lContainer = document.getElementById('leaderboard-container');
-            let sorted = [...players].map(p => ({...p, total: calculatePlayerGrandTotal(p)})).sort((a, b) => b.total - a.total);
-            lContainer.innerHTML = sorted.map((p, i) => `
-                <div class="bg-stone-900 rounded-xl p-3 border border-stone-800 flex items-center justify-between">
-                    <div class="font-bold text-stone-200 text-sm">#${i+1} ${p.name}</div>
-                    <div class="text-amber-500 font-black font-cinzel">${p.total}점</div>
+        return `
+          <article class="stone-card rounded-2xl p-3 border ${playerCardBorder} flex flex-col justify-between space-y-2.5">
+            <!-- 플레이어 카드 상단: 이름 + 수식 + 실시간 점수 + 초기화 -->
+            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${playerAccentDot} shrink-0"></span>
+                  <h3 class="text-sm font-black text-white truncate">${playerName}</h3>
+                  ${
+                    calc.hasBonus
+                      ? `<span class="text-[10px] font-black px-1.5 py-0.2 rounded bg-amber-400 text-stone-950 shrink-0">8장 보너스 +20</span>`
+                      : calc.numberCount > 0
+                      ? `<span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-stone-800 text-stone-300 shrink-0">숫자 ${calc.numberCount}/8장</span>`
+                      : ''
+                  }
                 </div>
-            `).join('');
-        }
+                <p class="text-[11px] text-stone-300/90 mt-0.5 font-medium truncate">
+                  ${formulaSummary}
+                </p>
+              </div>
 
-        function switchRound(r) {
-            currentRound = r;
-            document.querySelectorAll('.round-tab').forEach((b, i) => {
-                b.className = i+1 === r ? "round-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all bg-amber-600 text-white shadow-lg shadow-amber-900/40" : "round-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all text-stone-400 hover:text-stone-200";
-            });
-            renderApp();
-        }
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-sm font-black px-2 py-1 rounded-lg border ${scoreBadgeClass}">
+                  ${scoreText}
+                </span>
+                <button
+                  type="button"
+                  onclick="resetPlayerCurrentChapter(${playerIdx})"
+                  class="p-1.5 rounded-lg bg-stone-800/90 hover:bg-rose-950/70 text-stone-400 hover:text-rose-300 border border-stone-700 text-xs transition"
+                  title="초기화"
+                >
+                  ↺
+                </button>
+              </div>
+            </div>
 
-        function addPlayer() {
-            players.push({id: Date.now(), name: `탐험가 ${players.length+1}`, data: { 1: createRoundData(), 2: createRoundData(), 3: createRoundData() }});
-            renderApp();
-        }
+            <!-- 탐험 배율 영역 -->
+            <div>
+              <div class="flex items-center justify-between text-[10px] text-stone-400 mb-1">
+                <span class="font-bold">탐험 배율</span>
+                <span class="font-extrabold text-amber-300">배율 ×${calc.multiplier}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${wagerHtml}
+              </div>
+            </div>
 
-        function removePlayer() {
-            if (players.length <= 1) {
-                alert('최소 1명의 탐험가가 필요합니다.');
-                return;
-            }
-            players.pop();
-            renderApp();
-        }
+            <!-- 점수 마커 (2~10) 영역 -->
+            <div>
+              <div class="flex items-center justify-between text-[10px] text-stone-400 mb-1">
+                <span class="font-bold">점수 마커 (2~10)</span>
+                <span>합계 <strong class="text-stone-200">${calc.numberSum}</strong></span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${numbersHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
 
-        function removeSpecificPlayer(playerId) {
-            if (players.length <= 1) {
-                alert('최소 1명의 탐험가가 필요합니다.');
-                return;
-            }
-            players = players.filter(x => x.id !== playerId);
-            renderApp();
-        }
+      // 3. 하단 내비게이션 버튼 업데이트
+      const prevBtn = document.getElementById('prev-chapter-btn');
+      const nextBtn = document.getElementById('next-chapter-btn');
 
-        renderApp();
-    </script>
+      prevBtn.disabled = gameState.currentChapterIdx === 0;
+
+      if (gameState.currentChapterIdx < chapters.length - 1) {
+        const nextCh = chapters[gameState.currentChapterIdx + 1];
+        nextBtn.innerHTML = `<span>다음: CH.${nextCh.chapterNum} ${nextCh.name} →</span>`;
+        nextBtn.style.background = 'linear-gradient(135deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%)';
+      } else {
+        nextBtn.innerHTML = `<span>🏁 ${gameState.currentRound}R 정산하기</span>`;
+        nextBtn.style.background = 'linear-gradient(135deg, #6ee7b7 0%, #10b981 55%, #059669 100%)';
+      }
+    }
+
+    /**
+     * 전체 게임 화면 렌더링
+     */
+    function renderAllGameUI() {
+      renderHeaderAndStepper();
+      renderCurrentChapterStage();
+    }
+
+    /**
+     * 라운드 정산 상세표 모달 열기
+     * @param {boolean} isPreviewOnly - true이면 상단 '중간 현황'에서 연 것(확정 버튼 대신 닫기만 표시)
+     */
+    function openRoundSummaryModal(isPreviewOnly) {
+      const chapters = getActiveChapters();
+      const p0Name = gameState.players[0];
+      const p1Name = gameState.players[1];
+
+      const p0RoundTotal = calculatePlayerRoundTotal(0);
+      const p1RoundTotal = calculatePlayerRoundTotal(1);
+
+      document.getElementById('summary-modal-badge').textContent = isPreviewOnly
+        ? `${gameState.currentRound}라운드 중간 현황`
+        : `${gameState.currentRound}라운드 최종 정산`;
+
+      document.getElementById('summary-modal-title').textContent = isPreviewOnly
+        ? '현재까지 기록된 챕터별 점수'
+        : `${gameState.currentRound}라운드 챕터별 정산표`;
+
+      // 챕터별 행 구성
+      const rowsHtml = chapters.map(ch => {
+        const s0 = calculateChapterScore(gameState.currentData[0][ch.id], ch.id);
+        const s1 = calculateChapterScore(gameState.currentData[1][ch.id], ch.id);
+
+        const fmt = (val, started) => {
+          if (!started) return '<span class="text-stone-500">0</span>';
+          if (val > 0) return `<span class="text-emerald-300 font-bold">+${val}</span>`;
+          if (val < 0) return `<span class="text-rose-400 font-bold">${val}</span>`;
+          return '<span class="text-amber-200 font-bold">0</span>';
+        };
+
+        return `
+          <tr class="border-b border-stone-800/90 text-xs">
+            <td class="py-2 px-2 font-bold ${ch.titleColor}">
+              ${ch.icon} CH.${ch.chapterNum} ${ch.shortName}
+            </td>
+            <td class="py-2 px-2 text-center">
+              ${fmt(s0.score, s0.started)}
+              ${s0.hasBonus ? '<span class="text-[9px] text-amber-400 ml-0.5">★</span>' : ''}
+            </td>
+            <td class="py-2 px-2 text-center">
+              ${fmt(s1.score, s1.started)}
+              ${s1.hasBonus ? '<span class="text-[9px] text-amber-400 ml-0.5">★</span>' : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('round-breakdown-table').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-stone-700 text-[11px] text-stone-400">
+              <th class="py-2 px-2">챕터 (탐험로)</th>
+              <th class="py-2 px-2 text-center text-amber-200">${p0Name}</th>
+              <th class="py-2 px-2 text-center text-sky-200">${p1Name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr class="bg-amber-500/15 text-xs sm:text-sm font-black">
+              <td class="py-2.5 px-2 text-amber-300">${gameState.currentRound}R 합계</td>
+              <td class="py-2.5 px-2 text-center text-white">${p0RoundTotal}점</td>
+              <td class="py-2.5 px-2 text-center text-white">${p1RoundTotal}점</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      // 이전 라운드 누적 내역이 있다면 표시
+      const pastBox = document.getElementById('past-rounds-box');
+      if (gameState.roundHistory.length > 0) {
+        pastBox.classList.remove('hidden');
+        pastBox.innerHTML = `
+          <div class="font-bold text-amber-300 mb-1">확정된 이전 라운드 기록</div>
+          ${gameState.roundHistory.map(r => `
+            <div class="flex justify-between text-stone-300 py-0.5">
+              <span>${r.round}라운드</span>
+              <span>${p0Name} <strong>${r.scores[0]}점</strong> : <strong>${r.scores[1]}점</strong> ${p1Name}</span>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        pastBox.classList.add('hidden');
+      }
+
+      // 하단 액션 버튼
+      const actionsEl = document.getElementById('summary-modal-actions');
+      if (isPreviewOnly) {
+        actionsEl.innerHTML = `
+          <button
+            type="button"
+            onclick="closeRoundSummaryModal()"
+            class="w-full py-3 rounded-xl bg-amber-500 text-stone-950 font-black text-sm"
+          >
+            계속 기록하기
+          </button>
+        `;
+      } else {
+        const isFinalRound = gameState.currentRound >= gameState.totalRounds;
+        actionsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="closeRoundSummaryModal()"
+              class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-600 font-bold text-xs sm:text-sm"
+            >
+              ← 수정하기
+            </button>
+            <button
+              type="button"
+              onclick="confirmAndAdvanceRound()"
+              class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs sm:text-sm"
+            >
+              ${isFinalRound ? '🏆 최종 승자 발표' : `▶ ${gameState.currentRound + 1}라운드 시작`}
+            </button>
+          </div>
+        `;
+      }
+
+      document.getElementById('round-summary-modal').classList.remove('hidden');
+    }
+
+    function closeRoundSummaryModal() {
+      document.getElementById('round-summary-modal').classList.add('hidden');
+    }
+
+    /**
+     * 현재 라운드 확정 후 다음 라운드로 이어서 진행하거나 최종 승자 화면 표시
+     */
+    function confirmAndAdvanceRound() {
+      closeRoundSummaryModal();
+
+      const p0Score = calculatePlayerRoundTotal(0);
+      const p1Score = calculatePlayerRoundTotal(1);
+      const roundNum = gameState.currentRound;
+
+      const p0Breakdown = {};
+      const p1Breakdown = {};
+      getActiveChapters().forEach(ch => {
+        p0Breakdown[ch.id] = calculateChapterScore(gameState.currentData[0][ch.id], ch.id).score;
+        p1Breakdown[ch.id] = calculateChapterScore(gameState.currentData[1][ch.id], ch.id).score;
+      });
+
+      gameState.roundHistory.push({
+        round: roundNum,
+        scores: [p0Score, p1Score],
+        breakdown: [p0Breakdown, p1Breakdown]
+      });
+
+      if (roundNum < gameState.totalRounds) {
+        // 다음 라운드 시작 (챕터 1 노랑색 탐험부터 다시 시작)
+        gameState.currentRound += 1;
+        gameState.currentChapterIdx = 0;
+        gameState.currentData = [createEmptyPlayerBoard(), createEmptyPlayerBoard()];
+        renderAllGameUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`${gameState.currentRound}라운드 · 챕터 1부터 시작합니다!`);
+      } else {
+        // 최종 승자 발표 모달 표시
+        renderHeaderAndStepper();
+        openFinalResultModal();
+      }
+    }
+
+    /**
+     * 최종 결과 모달 열기
+     */
+    function openFinalResultModal() {
+      const p0Stats = getAccumulatedStats(0);
+      const p1Stats = getAccumulatedStats(1);
+      const p0Total = p0Stats.pastScore;
+      const p1Total = p1Stats.pastScore;
+
+      const p0Name = gameState.players[0];
+      const p1Name = gameState.players[1];
+
+      const headlineEl = document.getElementById('winner-headline');
+      const subtextEl = document.getElementById('winner-subtext');
+      const card0 = document.getElementById('res-card-0');
+      const card1 = document.getElementById('res-card-1');
+
+      if (p0Total > p1Total) {
+        headlineEl.textContent = `🏆 ${p0Name} 최종 승리!`;
+        subtextEl.textContent = `${p0Total - p1Total}점 차이로 고대 유적 탐험에서 승리했습니다!`;
+        card0.className = 'rounded-xl p-3.5 bg-amber-500/20 border-2 border-amber-400 text-center shadow-lg';
+        card1.className = 'rounded-xl p-3.5 bg-[#14110e] border border-stone-700 text-center opacity-85';
+      } else if (p1Total > p0Total) {
+        headlineEl.textContent = `🏆 ${p1Name} 최종 승리!`;
+        subtextEl.textContent = `${p1Total - p0Total}점 차이로 고대 유적 탐험에서 승리했습니다!`;
+        card1.className = 'rounded-xl p-3.5 bg-amber-500/20 border-2 border-amber-400 text-center shadow-lg';
+        card0.className = 'rounded-xl p-3.5 bg-[#14110e] border border-stone-700 text-center opacity-85';
+      } else {
+        headlineEl.textContent = '🤝 극적인 무승부!';
+        subtextEl.textContent = `두 탐험가 모두 ${p0Total}점으로 동점을 기록했습니다!`;
+        card0.className = 'rounded-xl p-3.5 bg-amber-500/15 border border-amber-400/60 text-center';
+        card1.className = 'rounded-xl p-3.5 bg-amber-500/15 border border-amber-400/60 text-center';
+      }
+
+      document.getElementById('res-p0-name').textContent = p0Name;
+      document.getElementById('res-p1-name').textContent = p1Name;
+      document.getElementById('res-p0-total').textContent = `${p0Total}점`;
+      document.getElementById('res-p1-total').textContent = `${p1Total}점`;
+      document.getElementById('res-p0-wins').textContent = `${p0Stats.wins}승 기록`;
+      document.getElementById('res-p1-wins').textContent = `${p1Stats.wins}승 기록`;
+
+      // 라운드별 상세 내역 렌더링
+      const detailContainer = document.getElementById('result-rounds-detail');
+      detailContainer.innerHTML = `
+        <div class="font-bold text-amber-300 mb-2">라운드별 점수 상세</div>
+        <div class="space-y-1.5">
+          ${gameState.roundHistory.map(r => `
+            <div class="flex items-center justify-between py-1 border-b border-stone-800/80 last:border-0">
+              <span class="text-stone-400 font-semibold">${r.round}라운드</span>
+              <span class="text-stone-200 font-bold">
+                ${p0Name} <strong class="${r.scores[0] >= r.scores[1] ? 'text-amber-300' : 'text-stone-300'}">${r.scores[0]}</strong>
+                <span class="text-stone-500 mx-1.5">vs</span>
+                <strong class="${r.scores[1] >= r.scores[0] ? 'text-amber-300' : 'text-stone-300'}">${r.scores[1]}</strong> ${p1Name}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    /**
+     * 결과 텍스트 클립보드 복사 (iFrame 호환 execCommand 사용)
+     */
+    function copyResultToClipboard() {
+      const p0Stats = getAccumulatedStats(0);
+      const p1Stats = getAccumulatedStats(1);
+      const p0Name = gameState.players[0];
+      const p1Name = gameState.players[1];
+
+      const winnerText =
+        p0Stats.pastScore > p1Stats.pastScore
+          ? `🏆 승자: ${p0Name}`
+          : p1Stats.pastScore > p0Stats.pastScore
+          ? `🏆 승자: ${p1Name}`
+          : '🤝 무승부';
+
+      const roundsLines = gameState.roundHistory
+        .map(r => `- ${r.round}R: ${p0Name} ${r.scores[0]}점 vs ${p1Name} ${r.scores[1]}점`)
+        .join('\n');
+
+      const shareText =
+        `[LOST CITIES 로스트 시티 탐험 결과]\n` +
+        `${winnerText}\n` +
+        `총점: ${p0Name} ${p0Stats.pastScore}점 vs ${p1Name} ${p1Stats.pastScore}점\n` +
+        `${roundsLines}\n` +
+        `(제작자 천상민 점수 계산기)`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = shareText;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('탐험 결과가 클립보드에 복사되었습니다!');
+      } catch (err) {
+        showToast('복사에 실패했습니다.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /**
+     * 같은 설정으로 재대결
+     */
+    function rematchSameSettings() {
+      document.getElementById('result-modal').classList.add('hidden');
+      gameState.currentRound = 1;
+      gameState.currentChapterIdx = 0;
+      gameState.roundHistory = [];
+      gameState.currentData = [createEmptyPlayerBoard(), createEmptyPlayerBoard()];
+      renderAllGameUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('새 탐험이 시작되었습니다!');
+    }
+
+    /**
+     * 설정 화면으로 돌아가기 확인 및 실행
+     */
+    function confirmBackToSetup() {
+      showConfirmDialog(
+        '첫 화면으로 이동',
+        '현재 진행 중인 점수 기록이 초기화되고 첫 설정 화면으로 돌아갑니다. 이동하시겠습니까?',
+        returnToSetup
+      );
+    }
+
+    function returnToSetup() {
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('round-summary-modal').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 커스텀 확인 다이얼로그 (window.confirm 대체)
+     */
+    function showConfirmDialog(title, message, onConfirm) {
+      const modal = document.getElementById('dialog-modal');
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-message').textContent = message;
+
+      const actions = document.getElementById('dialog-actions');
+      actions.innerHTML = '';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold border border-stone-600';
+      cancelBtn.textContent = '취소';
+      cancelBtn.onclick = () => modal.classList.add('hidden');
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-black';
+      okBtn.textContent = '확인';
+      okBtn.onclick = () => {
+        modal.classList.add('hidden');
+        if (onConfirm) onConfirm();
+      };
+
+      actions.appendChild(cancelBtn);
+      actions.appendChild(okBtn);
+      modal.classList.remove('hidden');
+    }
+
+    /**
+     * 하단/상단 토스트 메시지
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // 초기 모드 상태 세팅 (기본: 3판 2선승제)
+    selectRoundMode(3);
+  </script>
 </body>
 </html>
